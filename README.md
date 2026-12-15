@@ -1,0 +1,1 @@
+# projeto_frevo_sdd_openspec
