@@ -15,9 +15,9 @@ Classificação dos 18 componentes da página Design System do Figma, exportados
 | Componente | Telas | Variantes | Estados | Medidas | Imagem | Arquivo |
 | --- | --- | --- | --- | --- | --- | --- |
 | Button | todas | Primary, Secondary (contorno), Ghost (só texto), Danger; com ícone à esquerda ou à direita | Default, Hover, Disabled | MD 40 px, LG 48 px de altura | [button](componentes/button.png) | `Button.tsx` (Primary e Ghost; Secondary e Danger a criar) |
-| Input | 02, 03, 04, 06 | com ou sem ícone, com ou sem texto de apoio, com botão de mostrar senha | Vazio, Foco, Preenchido, Erro, Desabilitado (veja Estados do Input) | 48 px de altura | [input](componentes/input.png) | `Input.tsx` e `PasswordInput.tsx` |
+| Input | 02, 03, 04, 04b, 06 | com ou sem ícone, com ou sem texto de apoio, com botão de mostrar senha | Vazio, Foco, Preenchido, Erro, Desabilitado (veja Estados do Input) | 48 px de altura | [input](componentes/input.png) | `Input.tsx` e `PasswordInput.tsx` |
 | Checkbox | nenhuma por enquanto | com rótulo | Desmarcado, Marcado | caixa de 20 px | [checkbox](componentes/checkbox.png) | não criar por enquanto |
-| Link | 02, 03, 04 | Primário (marca, negrito), Secundário (cinza) | Default | texto de 14 px | [link](componentes/link.png) | `TextLink.tsx` (marca) |
+| Link | 02, 03, 04, 04b, 04c | Primário (marca, negrito), Secundário (cinza) | Default | texto de 14 px | [link](componentes/link.png) | `TextLink.tsx` (marca) |
 | Divider | 06 (simples, no menu lateral) | Simples, Com texto | — | linha de 1 px | [divider](componentes/divider.png) | a criar |
 
 ### Estados do Input

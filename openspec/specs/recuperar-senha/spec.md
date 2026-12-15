@@ -29,11 +29,11 @@ A tela SHALL oferecer os links "Voltar para o login", antes do título, e "Entra
 - **THEN** o portal navega para `/login`
 
 ### Requirement: Orientação para quem não recebeu o e-mail
-A tela SHALL mostrar o aviso "Não recebeu o e-mail?" com a orientação de conferir a caixa de spam e MUST NOT informar um tempo de espera para pedir outro link, enquanto essa regra não existir.
+A tela SHALL mostrar o aviso "Não recebeu o e-mail?" com a orientação de conferir a caixa de spam e SHALL informar que um novo link pode ser pedido após 60 segundos (RN-04).
 
 #### Scenario: Aviso exibido
 - **WHEN** a tela é exibida
-- **THEN** o aviso orienta a conferir a caixa de spam ou pedir um novo link, sem citar 60 segundos
+- **THEN** o aviso orienta a conferir a caixa de spam e informa que um novo link pode ser pedido após 60 segundos
 
 ### Requirement: Validação do e-mail
 O formulário SHALL exigir um e-mail preenchido e em formato válido, desconsiderando espaços no início e no fim. O erro SHALL aparecer junto do campo quando a pessoa sai dele ou envia, e desaparecer assim que o valor for corrigido (CA-03).

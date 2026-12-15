@@ -22,7 +22,7 @@ Esses links abrem a página inteira, que é grande demais para uma consulta. Par
 
 ## Telas
 
-As imagens ficam em `docs/telas/`, no padrão `tela-tema-largura.png`. Foram montadas a partir das partes exportadas do Figma (cabeçalho, corpo e rodapé).
+As imagens ficam em `docs/telas/`, no padrão `tela-tema-largura.png`. Foram montadas a partir das partes exportadas do Figma (cabeçalho, corpo e rodapé), exceto 04b e 04c, feitas com os componentes do front.
 
 | Tela | Histórias | 375 px | 768 px | 1440 px | Frame no Figma |
 | --- | --- | --- | --- | --- | --- |
@@ -30,6 +30,8 @@ As imagens ficam em `docs/telas/`, no padrão `tela-tema-largura.png`. Foram mon
 | 02 · Cadastro | US-01 | [claro](telas/02-cadastro-claro-375.png) · [escuro](telas/02-cadastro-escuro-375.png) | [claro](telas/02-cadastro-claro-768.png) · [escuro](telas/02-cadastro-escuro-768.png) | [claro](telas/02-cadastro-claro-1440.png) · [escuro](telas/02-cadastro-escuro-1440.png) | (cole o link) |
 | 03 · Login | US-02 | [claro](telas/03-login-claro-375.png) · [escuro](telas/03-login-escuro-375.png) | [claro](telas/03-login-claro-768.png) · [escuro](telas/03-login-escuro-768.png) | [claro](telas/03-login-claro-1440.png) · [escuro](telas/03-login-escuro-1440.png) | (cole o link) |
 | 04 · Recuperar senha | US-03 | [claro](telas/04-recuperar-senha-claro-375.png) · [escuro](telas/04-recuperar-senha-escuro-375.png) | [claro](telas/04-recuperar-senha-claro-768.png) · [escuro](telas/04-recuperar-senha-escuro-768.png) | [claro](telas/04-recuperar-senha-claro-1440.png) · [escuro](telas/04-recuperar-senha-escuro-1440.png) | (cole o link) |
+| 04b · Criar nova senha | US-03 | [claro](telas/04b-nova-senha-claro-375.png) · [escuro](telas/04b-nova-senha-escuro-375.png) | [claro](telas/04b-nova-senha-claro-768.png) · [escuro](telas/04b-nova-senha-escuro-768.png) | [claro](telas/04b-nova-senha-claro-1440.png) · [escuro](telas/04b-nova-senha-escuro-1440.png) | só em imagem, falta criar no Figma |
+| 04c · Link vencido | US-03 | [claro](telas/04c-link-vencido-claro-375.png) · [escuro](telas/04c-link-vencido-escuro-375.png) | [claro](telas/04c-link-vencido-claro-768.png) · [escuro](telas/04c-link-vencido-escuro-768.png) | [claro](telas/04c-link-vencido-claro-1440.png) · [escuro](telas/04c-link-vencido-escuro-1440.png) | só em imagem, falta criar no Figma |
 | 05b · Token gerado | US-07, US-08 | [claro](telas/05b-token-gerado-claro-375.png) · [escuro](telas/05b-token-gerado-escuro-375.png) | [claro](telas/05b-token-gerado-claro-768.png) · [escuro](telas/05b-token-gerado-escuro-768.png) | [claro](telas/05b-token-gerado-claro-1440.png) · [escuro](telas/05b-token-gerado-escuro-1440.png) | (cole o link) |
 | 06 · Configurações | US-04, US-08, US-09, US-18 | [claro](telas/06-configuracoes-claro-375.png) · [escuro](telas/06-configuracoes-escuro-375.png) | [claro](telas/06-configuracoes-claro-768.png) · [escuro](telas/06-configuracoes-escuro-768.png) | [claro](telas/06-configuracoes-claro-1440.png) · [escuro](telas/06-configuracoes-escuro-1440.png) | (cole o link) |
 | 07 · 404 | — | [claro](telas/07-404-claro-375.png) · [escuro](telas/07-404-escuro-375.png) | [claro](telas/07-404-claro-768.png) · [escuro](telas/07-404-escuro-768.png) | [claro](telas/07-404-claro-1440.png) · [escuro](telas/07-404-escuro-1440.png) | (cole o link) |
@@ -40,12 +42,12 @@ A tela 05 · Recuperar token está em `docs/telas/fora-do-mvp/`, só como regist
 
 | Telas | 375 px | 768 px | 1440 px |
 | --- | --- | --- | --- |
-| 02, 03, 04 e 05b | Formulário direto no fundo, largura total | Formulário dentro de um Card centralizado | Duas metades: painel da marca à esquerda, formulário sem Card à direita |
+| 02, 03, 04, 04b, 04c e 05b | Formulário direto no fundo, largura total | Formulário dentro de um Card centralizado | Duas metades: painel da marca à esquerda, formulário sem Card à direita |
 | 06 Configurações | Abas no topo, campos em 1 coluna, tokens em cartões | Abas no topo, campos em 2 colunas, tokens em tabela | Menu lateral com Sair no lugar das abas; senhas em 3 colunas |
 | 01 Home | Uma coluna; botões em largura total; sem o quadro Últimas mensagens | Uma coluna no topo; passos e cartões em 2 colunas | Topo em 2 colunas (texto e exemplo); passos em 4 colunas; cartões em 3 |
 | Navbar pública | Logo, Entrar e Cadastrar | Igual ao 375 px | Também mostra Como funciona, Formas de uso, Documentação e Status |
 
-Nas telas 02, 03, 04 e 05b, o formulário fica direto no fundo até 767 px, o Card vale de 768 a 1023 px e o painel da marca aparece a partir de 1024 px.
+Nas telas 02, 03, 04, 04b, 04c e 05b, o formulário fica direto no fundo até 767 px, o Card vale de 768 a 1023 px e o painel da marca aparece a partir de 1024 px.
 
 As telas a prototipar estão na Especificação de Requisitos, seção Protótipos. Acrescente uma linha aqui quando cada uma ficar pronta.
 
@@ -65,7 +67,7 @@ Quando a imagem e a Especificação de Requisitos discordam, **vale a Especifica
 | 01 Home | Webhooks, SDK, fila de arquivos e consumo de mensagens | Fora do MVP, que só envia e-mail |
 | 01 Home | Status entregue, pendente ou falhou | Recebida, enviada ou falhou (RF-34) |
 | 02 Cadastro | Navbar no topo | A tela não tem cabeçalho de navegação, como o login (decisão de 15/12/2026) |
-| 02 Cadastro | "Aceito os Termos de uso e a Privacidade" | Não há requisito nem textos; a tela não mostra a caixa (veja Pendências de requisito) |
+| 02 Cadastro | "Aceito os Termos de uso e a Privacidade" | O MVP não pede o aceite; a tela não mostra a caixa (decisão de 15/12/2026) |
 | 02 Cadastro | "Comece a publicar mensagens em poucos minutos." | Publicar depende de aprovação (RN-05): "Cadastre seus projetos e acompanhe suas mensagens." |
 | 02 Cadastro, 1440 px | "Crie sua conta e receba seu Client ID" | Só depois da aprovação do projeto (RN-05): "Crie sua conta, cadastre seu projeto e receba o Client ID depois da aprovação." |
 | 02 Cadastro, 1440 px | "Webhooks, fila de arquivos e e-mail" | O MVP só envia e-mail: "E-mail com retentativas e fila de erros" |
@@ -75,7 +77,6 @@ Quando a imagem e a Especificação de Requisitos discordam, **vale a Especifica
 | 03 Login | Navbar no topo | A tela não tem cabeçalho de navegação (decisão de 15/12/2026) |
 | 03 Login, 1440 px, claro | Círculos do painel da marca mais claros que o fundo | Mais escuros que o fundo, para o texto manter 4,5:1 (RNF-15) |
 | 04 Recuperar senha | Navbar no topo | A tela não tem cabeçalho de navegação, como o login e o cadastro |
-| 04 Recuperar senha | Novo link após 60 segundos | Não há regra; confirmar e registrar. Até lá: "Confira a caixa de spam ou peça um novo link." |
 | 04 Recuperar senha, 1440 px, claro | Círculos do painel da marca mais claros que o fundo | Mais escuros que o fundo, para o texto manter 4,5:1 (RNF-15) |
 | 05b Token gerado | Cabeçalho público, com Entrar e Cadastrar | No MVP a pessoa já está logada (US-07, US-08): usar o App Header |
 | 05b Token gerado | `frv_live_7Qm2x9KpL4vT8nRz3W` | `frv_live_<tokenId>_<segredo>` (ADR-05) |
@@ -86,14 +87,6 @@ Quando a imagem e a Especificação de Requisitos discordam, **vale a Especifica
 | 06 Configurações | Aba Notificações | Não há requisito |
 | 06 Configurações | Excluir a conta remove tópicos e revoga tokens | Os tokens são do projeto; o único responsável precisa nomear outro antes (RN-27) |
 | 06 Configurações, claro, 375 e 768 px | Textos das abas sobrepostos | Seguir o tema escuro: 2 colunas no 375 px e em linha no 768 px |
-
-## Pendências de requisito
-
-**Aceite dos termos no cadastro.** Decidir antes de a API do cadastro ficar pronta, para que nenhuma conta seja criada sem o aceite, se ele for exigido. Faltam:
-
-- o requisito na Especificação (hoje o RF-01 pede só nome, e-mail, organização e senha);
-- os textos dos Termos de uso e da Privacidade, com o encarregado de dados;
-- onde gravar a data do aceite e a versão do texto.
 
 ## Cores
 

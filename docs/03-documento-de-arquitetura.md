@@ -643,7 +643,7 @@ Pessoas se autenticam por sessão no portal; sistemas, por token de projeto na A
 - Proteção CSRF com `csrf-sync`; novo ID de sessão a cada login (`req.session.regenerate()`).
 - Bloqueio por 15 minutos após 5 tentativas erradas, por conta e por IP.
 - Recuperação de senha por link de uso único (30 min) com token guardado em hash; respostas iguais para e-mail existente ou não.
-- Troca de senha encerra as outras sessões do usuário. Para isso, o portal mantém no Redis a lista de sessões de cada usuário, também usada ao desativar uma conta (RF-41).
+- Troca de senha encerra as outras sessões do usuário; a recuperação de senha encerra todas (US-03). Para isso, o portal mantém no Redis a lista de sessões de cada usuário, também usada ao desativar uma conta (RF-41).
 - Cadastro só com e-mail de domínio autorizado, confirmado por link de uso único (24h) antes do primeiro acesso (RN-28).
 - Proposta: TOTP obrigatório para aprovador e administrador (decisão em aberto 15).
 

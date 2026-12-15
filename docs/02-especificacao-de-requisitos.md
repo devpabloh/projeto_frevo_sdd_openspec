@@ -199,7 +199,7 @@ As regras valem independentemente da tecnologia; mudá-las exige atualizar este 
 | RN-01 | O e-mail é único por conta. |
 | RN-02 | A senha tem no mínimo 8 caracteres, com letras e números. |
 | RN-03 | Após 5 tentativas de login inválidas seguidas, por conta ou por IP, o login fica bloqueado por 15 minutos. |
-| RN-04 | O link de recuperação de senha é de uso único e vale 30 minutos. |
+| RN-04 | O link de recuperação de senha é de uso único e vale 30 minutos. Um novo link para o mesmo e-mail só pode ser pedido 60 segundos depois do anterior, com a mesma resposta para e-mail cadastrado ou não. |
 | RN-05 | Nenhum projeto recebe Client ID ou token sem aprovação. |
 | RN-06 | O solicitante não pode aprovar a própria solicitação. |
 | RN-27 | Um projeto tem ao menos um responsável ativo; os tokens pertencem ao projeto, não à pessoa. Desativar ou excluir o único responsável de um projeto fica bloqueado até outro responsável ser nomeado. |
@@ -270,9 +270,10 @@ RF-02, RF-03, RF-07 · RN-03 · Tela 03 Login · CA-04, CA-06, CA-08
 
 - **Dado** um e-mail cadastrado, **quando** peço a recuperação, **então** recebo um link válido por 30 minutos.
 - **Dado** um link já usado ou vencido, **quando** abro o link, **então** vejo que ele expirou e posso pedir outro.
+- **Dado** um link válido e uma nova senha válida, **quando** salvo, **então** a senha muda, todas as minhas sessões são encerradas e vou para o login, com a mensagem "Senha alterada. Entre com a nova senha."
 - **Dado** um e-mail não cadastrado, **quando** peço a recuperação, **então** vejo a mesma mensagem de sucesso, sem revelar se a conta existe.
 
-RF-04 · RN-04 · Tela 04 Recuperar senha · CA-07
+RF-04 · RN-02, RN-04 · Telas 04 Recuperar senha, 04b Criar nova senha e 04c Link vencido · CA-07
 
 ### US-04 · Editar perfil e senha
 
@@ -590,7 +591,7 @@ O rascunho do contrato OpenAPI da API de Envio está no SAD e é fechado no marc
 
 ## Protótipos
 
-Oito telas já estão prototipadas no [Figma](https://www.figma.com/design/roQuCaEsecj924siknEDUY), em versão clara e escura e nos tamanhos 1440, 768 e 375 px; dez telas ainda precisam ser desenhadas, e a 05 · Recuperar token saiu do MVP.
+Oito telas já estão prototipadas no [Figma](https://www.figma.com/design/roQuCaEsecj924siknEDUY), em versão clara e escura e nos tamanhos 1440, 768 e 375 px; as telas 04b e 04c, aprovadas em 15/12/2026, existem só como imagens em `docs/telas/` e ainda não estão no Figma; dez telas ainda precisam ser desenhadas, e a 05 · Recuperar token saiu do MVP.
 
 Para apontar uma tela específica, troque o nome da tela abaixo pelo link do frame: no Figma, botão direito no frame → *Copy link to selection*.
 
@@ -600,6 +601,8 @@ Para apontar uma tela específica, troque o nome da tela abaixo pelo link do fra
 | 02 · Cadastro | Prototipada | US-01 |
 | 03 · Login | Prototipada | US-02 |
 | 04 · Recuperar senha | Prototipada | US-03 |
+| 04b · Criar nova senha | Prototipada, só em imagem | US-03 |
+| 04c · Link vencido | Prototipada, só em imagem | US-03 |
 | 05 · Recuperar token | Fora do MVP | US-10 |
 | 05b · Token gerado | Prototipada | US-07, US-08 |
 | 06 · Configurações | Prototipada | US-04, US-08, US-09, US-18 |
@@ -615,7 +618,7 @@ Para apontar uma tela específica, troque o nome da tela abaixo pelo link do fra
 | Usuários (administrador) | A prototipar | US-15 |
 | Auditoria (administrador) | A prototipar | US-17 |
 
-As dez telas a prototipar usam o template App e os componentes já existentes (tabela de tokens, Badge, Alert, Input, opções de seleção) e devem ficar prontas antes do início do marco M4; a Confirmar e-mail, antes do M3.
+Das dez telas a prototipar, a Confirmar e-mail é pública e segue as telas 02 a 04; as outras nove usam o template App. Todas reaproveitam os componentes já existentes (tabela de tokens, Badge, Alert, Input, opções de seleção) e devem ficar prontas antes do início do marco M4; a Confirmar e-mail, antes do M3.
 
 ## Matriz de rastreabilidade
 
