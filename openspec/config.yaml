@@ -1,0 +1,22 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  Language: Português (Brasil)
+  All artifacts must be written in Português (Brasil).
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Projeto F.R.E.V.O. Antes de propor, leia só as partes ligadas à mudança:
+  - docs/02-especificacao-de-requisitos.md: RF, RNF, RN, US, UC e CA
+  - docs/03-documento-de-arquitetura.md: ADRs, modelo de dados e contratos
+  - docs/04-planejamento-mvp.md: itens PB e definição de pronto
+  - docs/05-design-system.md: links do Figma, quando houver tela
+  O código fica em repos/; cada pasta ali é um repositório Git separado.
+  Se a mudança contradisser um documento, pare e pergunte.
+
+rules:
+  proposal:
+    - Cite os IDs atendidos (PB, RF, RN, CA)
+    - Diga o que fica fora da mudança
+  tasks:
+    - Agrupe as tarefas por repositório, começando pelo frevo-common

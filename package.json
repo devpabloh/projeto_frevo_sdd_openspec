@@ -1,0 +1,35 @@
+{
+  "name": "projeto_frevo_sdd_openspec",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/devpabloh/projeto_frevo_sdd_openspec.git"
+  },
+  "keywords": [],
+  "author": "Pablo Henrique Ferreira de França",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/devpabloh/projeto_frevo_sdd_openspec/issues"
+  },
+  "homepage": "https://github.com/devpabloh/projeto_frevo_sdd_openspec#readme",
+  "private": true,
+  "workspaces": [
+    "repos/frevo-common",
+    "repos/frevo-portal-api",
+    "repos/frevo-ingest-api",
+    "repos/frevo-email-worker"
+  ],
+  "devDependencies": {
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3"
+  }
+}
