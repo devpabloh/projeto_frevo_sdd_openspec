@@ -260,6 +260,7 @@ A acrescentar:
 | --- | --- |
 | TanStack Query | Chamadas à API, cache e estados de carregamento e erro |
 | React Hook Form + Zod | Formulários e validação (cadastro, configuração da fila) |
+| lucide-react | Ícones da interface, os mesmos do Design System |
 | openapi-typescript + openapi-fetch | Tipos e cliente HTTP gerados do contrato OpenAPI |
 | MSW | Simular a API nos testes de componentes |
 

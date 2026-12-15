@@ -11,6 +11,7 @@ context: |
   - docs/03-documento-de-arquitetura.md: ADRs, modelo de dados e contratos
   - docs/04-planejamento-mvp.md: itens PB e definição de pronto
   - docs/05-design-system.md: links do Figma, quando houver tela
+  - docs/06-componentes.md: antes de criar ou alterar componente de interface
   O código fica em repos/; cada pasta ali é um repositório Git separado.
   Se a mudança contradisser um documento, pare e pergunte.
 

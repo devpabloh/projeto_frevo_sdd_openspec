@@ -1,11 +1,11 @@
 # Design System — F.R.E.V.O.
 
-Referência visual para quem desenvolve e para a IA. Tokens lidos do Figma em 15/12/2026, com cinco ajustes de contraste no tema claro ainda não replicados lá (veja Pendências no Figma).
+Referência visual para quem desenvolve e para a IA. Tokens lidos do Figma em 15/12/2026, com seis ajustes de contraste no tema claro ainda não replicados lá (veja Pendências no Figma).
 
 ## Como usar em uma mudança
 
 1. Tela existente: abra a imagem em `docs/telas/`, confira a seção Divergências e siga os tokens deste documento.
-2. Detalhe que a imagem não mostra (espaçamento exato, variante, estado): consulte o link do frame pelo MCP do Figma.
+2. Componente, variante ou estado: veja `docs/06-componentes.md` e a imagem em `docs/componentes/`. Só o que não estiver lá, como um espaçamento exato, consulte no link do frame pelo MCP do Figma.
 3. Tela sem imagem e sem frame: pare e peça o protótipo antes de propor a interface.
 4. Cores, fontes e raios vêm de `repos/frevo-frontend/src/styles/tokens.css`. Não escreva cor fixa em componente.
 5. Confira cada tela em 375, 768 e 1440 px, nos temas claro e escuro (RNF-14).
@@ -51,30 +51,7 @@ As telas a prototipar estão na Especificação de Requisitos, seção Protótip
 
 ## Componentes
 
-Antes de criar um componente, procure em `repos/frevo-frontend/src/components/ui/`. A lista abaixo foi feita a partir das telas: os nomes podem ser diferentes dos usados no Figma, e estados como foco, erro e desabilitado não aparecem nas imagens.
-
-| Componente | Variantes vistas | Onde aparece | Arquivo |
-| --- | --- | --- | --- |
-| Button | primário, contorno, só texto, perigo; com ícone à esquerda ou à direita; alturas de 48 e 40 px | todas | `Button.tsx` (primário e só texto; contorno e perigo a criar) |
-| Input | rótulo, ícone à esquerda, botão de mostrar senha, texto de ajuda, placeholder, erro | 02, 03, 04, 06 | `Input.tsx` e `PasswordInput.tsx` |
-| Checkbox | marcado, desmarcado | nenhuma tela do MVP (veja Divergências, 02 e 03) | não criar por enquanto |
-| Alert | informação (com borda à esquerda) | 04, 05b, 06 | a criar |
-| Badge | sucesso, aviso, erro, neutro e marca, com ponto | 01, 05b, 06 | a criar |
-| Card | padrão, perigo (borda vermelha), destaque (fundo da marca) | 01, 05b, 06 | a criar |
-| Tabs | em linha no 768 px; em 2 colunas no 375 px | 06 | a criar |
-| Menu lateral | item ativo, item normal, separador e Sair; só no 1440 px | 06 | a criar |
-| Painel da marca | ícone, título, texto e lista de três itens; a partir de 1024 px | 02, 03, 04, 05b | `BrandPanel.tsx` |
-| Logo | símbolo com ou sem o nome FREVO | 01 a 05b, 07 | `Logo.tsx` (no login, só no painel da marca) |
-| Link de texto | cor da marca | 02, 03, 04 | `TextLink.tsx` |
-| Tabela de tokens | tabela a partir de 768 px; cartões empilhados no 375 px | 06 | a criar |
-| Campo com copiar | Client ID (claro), token (fundo invertido) | 05b, 06 | a criar |
-| Lista de dados | rótulo à esquerda, valor à direita | 05b | a criar |
-| Bloco de código | barra de título e botão copiar | 01 | a criar |
-| Avatar | iniciais; pequeno no cabeçalho e grande no perfil | 06 | a criar |
-| Ícone em quadro | informação, sucesso | 01, 04, 05b | a criar |
-| Navbar | pública: logo, Entrar e Cadastrar; com links de navegação no 1440 px | 01, 04, 05b, 07 | `Navbar.tsx` (sem os links de navegação) |
-| App Header | logado: notificações, avatar e menu; nome, e-mail e selo Console a partir de 768 px | 06 | a criar |
-| Footer | três grupos de links | 01 | a criar |
+A lista completa, com variantes, estados, medidas, imagem e arquivo de cada um, está em [06-componentes.md](06-componentes.md). Leia antes de criar ou alterar um componente.
 
 ## Divergências entre telas e requisitos
 
@@ -97,7 +74,9 @@ Quando a imagem e a Especificação de Requisitos discordam, **vale a Especifica
 | 03 Login | "Lembrar de mim" | Não há requisito; a sessão dura no máximo 8 horas (SAD, Segurança) |
 | 03 Login | Navbar no topo | A tela não tem cabeçalho de navegação (decisão de 15/12/2026) |
 | 03 Login, 1440 px, claro | Círculos do painel da marca mais claros que o fundo | Mais escuros que o fundo, para o texto manter 4,5:1 (RNF-15) |
-| 04 Recuperar senha | Novo link após 60 segundos | Não há regra; confirmar e registrar |
+| 04 Recuperar senha | Navbar no topo | A tela não tem cabeçalho de navegação, como o login e o cadastro |
+| 04 Recuperar senha | Novo link após 60 segundos | Não há regra; confirmar e registrar. Até lá: "Confira a caixa de spam ou peça um novo link." |
+| 04 Recuperar senha, 1440 px, claro | Círculos do painel da marca mais claros que o fundo | Mais escuros que o fundo, para o texto manter 4,5:1 (RNF-15) |
 | 05b Token gerado | Cabeçalho público, com Entrar e Cadastrar | No MVP a pessoa já está logada (US-07, US-08): usar o App Header |
 | 05b Token gerado | `frv_live_7Qm2x9KpL4vT8nRz3W` | `frv_live_<tokenId>_<segredo>` (ADR-05) |
 | 06 Configurações | Foto de até 2 MB | Até 200 KB (modelo de dados) |
@@ -133,7 +112,7 @@ O tema segue a preferência do sistema da pessoa: `src/lib/theme.ts` ativa o esc
 | `bg/brand-subtle` | #EAF2FF | #182E4B | `bg-brand-subtle` |
 | `bg/disabled` | #E8E9F1 | #283244 | `bg-disabled` |
 | `text/primary` | #1F2024 | #F8F9FE | `text-primary` |
-| `text/secondary` | #71727A | #B9C4D5 | `text-secondary` |
+| `text/secondary` | #63646C | #B9C4D5 | `text-secondary` |
 | `text/tertiary` | #8F9098 | #99A8BE | `text-tertiary` |
 | `text/on-brand` | #FFFFFF | #FFFFFF | `text-on-brand` |
 | `text/inverse` | #FFFFFF | #F8F9FE | `text-inverse` |
@@ -208,6 +187,7 @@ O espaçamento usa a escala numérica do Tailwind. Não crie tokens como `--spac
 | --- | --- | --- |
 | `bg/brand` | #006FFD | #006EFA |
 | `bg/brand-hover` | #2897FF | #005FD9 |
+| `text/secondary` | #71727A | #63646C |
 | `text/brand` | #006FFD | #006EFA |
 | `border/focus` | #006FFD | #006EFA |
 | `status/error/fg` | #ED3241 | #C62A36 |
@@ -220,7 +200,8 @@ O espaçamento usa a escala numérica do Tailwind. Não crie tokens como `--spac
 | `status/success/fg` sobre `status/success/bg` | 4,13 | `#277A61` |
 | `status/warning/fg` sobre `status/warning/bg` | 3,08 | `#B94F2D` |
 | `status/info/fg` sobre `status/info/bg` | 3,97 | `#0066E9` |
+| `text/brand` sobre `bg/brand-subtle` (botão Secondary em hover, item ativo do menu, Avatar) | 4,04 | `#005FD9` no texto |
 
-**Tokens só no tema escuro.** `bg/danger` (`#B32640`), `bg/danger-hover` (`#B92B46`) e `bg/section` (`#0C1017`) não existem na coleção do tema claro. Ficaram fora do `tokens.css` até o valor claro ser definido. Na tela 06 clara, o botão Excluir conta usa `#ED3241`, o valor do `status/error/fg` no Figma; com texto branco, o contraste fica em 4,09, abaixo do exigido.
+**Tokens só no tema escuro.** `bg/danger` (`#B32640`), `bg/danger-hover` (`#B92B46`) e `bg/section` (`#0C1017`) não existem na coleção do tema claro. Ficaram fora do `tokens.css` até o valor claro ser definido. No tema claro, o botão Danger do Figma usa `#ED3241`, e `#FF616D` em hover; com texto branco, o contraste fica em 4,09 e 2,92, abaixo do exigido. Valores possíveis: `bg/danger` em `#C62A36` (5,55) e `bg/danger-hover` em `#A8232E` (7,13).
 
 **Espaçamento entre letras.** Os valores do `tokens.css` supõem que o Figma usa porcentagem. Confirme em Display, H1, H2, Label/S e Overline.
