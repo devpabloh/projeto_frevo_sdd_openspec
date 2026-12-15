@@ -4,7 +4,7 @@ Referência visual para quem desenvolve e para a IA. Tokens lidos do Figma em 15
 
 ## Como usar em uma mudança
 
-1. Tela existente: abra a imagem em `docs/telas/` e siga os tokens deste documento.
+1. Tela existente: abra a imagem em `docs/telas/`, confira a seção Divergências e siga os tokens deste documento.
 2. Detalhe que a imagem não mostra (espaçamento exato, variante, estado): consulte o link do frame pelo MCP do Figma.
 3. Tela sem imagem e sem frame: pare e peça o protótipo antes de propor a interface.
 4. Cores, fontes e raios vêm de `repos/frevo-frontend/src/styles/tokens.css`. Não escreva cor fixa em componente.
@@ -22,25 +22,81 @@ Esses links abrem a página inteira, que é grande demais para uma consulta. Par
 
 ## Telas
 
-| Tela | Histórias | Imagens | Frame no Figma |
+As imagens ficam em `docs/telas/`, no padrão `tela-tema-largura.png`. Foram montadas a partir das partes exportadas do Figma (cabeçalho, corpo e rodapé).
+
+| Tela | Histórias | 375 px | 768 px | 1440 px | Frame no Figma |
+| --- | --- | --- | --- | --- | --- |
+| 01 · Home | — | [claro](telas/01-home-claro-375.png) · [escuro](telas/01-home-escuro-375.png) | [claro](telas/01-home-claro-768.png) · [escuro](telas/01-home-escuro-768.png) | [claro](telas/01-home-claro-1440.png) · [escuro](telas/01-home-escuro-1440.png) | (cole o link) |
+| 02 · Cadastro | US-01 | [claro](telas/02-cadastro-claro-375.png) · [escuro](telas/02-cadastro-escuro-375.png) | [claro](telas/02-cadastro-claro-768.png) · [escuro](telas/02-cadastro-escuro-768.png) | [claro](telas/02-cadastro-claro-1440.png) · [escuro](telas/02-cadastro-escuro-1440.png) | (cole o link) |
+| 03 · Login | US-02 | [claro](telas/03-login-claro-375.png) · [escuro](telas/03-login-escuro-375.png) | [claro](telas/03-login-claro-768.png) · [escuro](telas/03-login-escuro-768.png) | [claro](telas/03-login-claro-1440.png) · [escuro](telas/03-login-escuro-1440.png) | (cole o link) |
+| 04 · Recuperar senha | US-03 | [claro](telas/04-recuperar-senha-claro-375.png) · [escuro](telas/04-recuperar-senha-escuro-375.png) | [claro](telas/04-recuperar-senha-claro-768.png) · [escuro](telas/04-recuperar-senha-escuro-768.png) | [claro](telas/04-recuperar-senha-claro-1440.png) · [escuro](telas/04-recuperar-senha-escuro-1440.png) | (cole o link) |
+| 05b · Token gerado | US-07, US-08 | [claro](telas/05b-token-gerado-claro-375.png) · [escuro](telas/05b-token-gerado-escuro-375.png) | [claro](telas/05b-token-gerado-claro-768.png) · [escuro](telas/05b-token-gerado-escuro-768.png) | [claro](telas/05b-token-gerado-claro-1440.png) · [escuro](telas/05b-token-gerado-escuro-1440.png) | (cole o link) |
+| 06 · Configurações | US-04, US-08, US-09, US-18 | [claro](telas/06-configuracoes-claro-375.png) · [escuro](telas/06-configuracoes-escuro-375.png) | [claro](telas/06-configuracoes-claro-768.png) · [escuro](telas/06-configuracoes-escuro-768.png) | [claro](telas/06-configuracoes-claro-1440.png) · [escuro](telas/06-configuracoes-escuro-1440.png) | (cole o link) |
+| 07 · 404 | — | [claro](telas/07-404-claro-375.png) · [escuro](telas/07-404-escuro-375.png) | [claro](telas/07-404-claro-768.png) · [escuro](telas/07-404-escuro-768.png) | [claro](telas/07-404-claro-1440.png) · [escuro](telas/07-404-escuro-1440.png) | (cole o link) |
+
+A tela 05 · Recuperar token está em `docs/telas/fora-do-mvp/`, só como registro para a v2. **Não implemente.**
+
+### Como cada tela muda com a largura
+
+| Telas | 375 px | 768 px | 1440 px |
 | --- | --- | --- | --- |
-| 01 · Home | — | `telas/01-home-1440.png`, `telas/01-home-375.png` | (cole o link do frame) |
-| 02 · Cadastro | US-01 | `telas/02-cadastro-1440.png`, `telas/02-cadastro-375.png` | (cole o link do frame) |
-| 03 · Login | US-02 | `telas/03-login-1440.png`, `telas/03-login-375.png` | (cole o link do frame) |
-| 04 · Recuperar senha | US-03 | `telas/04-recuperar-senha-1440.png`, `telas/04-recuperar-senha-375.png` | (cole o link do frame) |
-| 05b · Token gerado | US-07, US-08 | `telas/05b-token-gerado-1440.png`, `telas/05b-token-gerado-375.png` | (cole o link do frame) |
-| 06 · Configurações | US-04, US-08, US-09, US-18 | `telas/06-configuracoes-1440.png`, `telas/06-configuracoes-375.png` | (cole o link do frame) |
-| 07 · 404 | — | `telas/07-404-1440.png`, `telas/07-404-375.png` | (cole o link do frame) |
+| 02, 03, 04 e 05b | Formulário direto no fundo, largura total | Formulário dentro de um Card centralizado | Duas metades: painel da marca à esquerda, formulário sem Card à direita |
+| 06 Configurações | Abas no topo, campos em 1 coluna, tokens em cartões | Abas no topo, campos em 2 colunas, tokens em tabela | Menu lateral com Sair no lugar das abas; senhas em 3 colunas |
+| 01 Home | Uma coluna; botões em largura total; sem o quadro Últimas mensagens | Uma coluna no topo; passos e cartões em 2 colunas | Topo em 2 colunas (texto e exemplo); passos em 4 colunas; cartões em 3 |
+| Navbar pública | Logo, Entrar e Cadastrar | Igual ao 375 px | Também mostra Como funciona, Formas de uso, Documentação e Status |
 
 As telas a prototipar estão na Especificação de Requisitos, seção Protótipos. Acrescente uma linha aqui quando cada uma ficar pronta.
 
 ## Componentes
 
-Antes de criar um componente, procure em `repos/frevo-frontend/src/components/ui/`. Registre aqui cada componente do Figma e o arquivo correspondente.
+Antes de criar um componente, procure em `repos/frevo-frontend/src/components/ui/`. A lista abaixo foi feita a partir das telas: os nomes podem ser diferentes dos usados no Figma, e estados como foco, erro e desabilitado não aparecem nas imagens.
 
-| Componente no Figma | Arquivo | Variantes |
+| Componente | Variantes vistas | Onde aparece | Arquivo |
+| --- | --- | --- | --- |
+| Button | primário, contorno, só texto, perigo; com ícone à esquerda ou à direita; alturas de 48 e 40 px | todas | `Button.tsx` (existe, ajustar variantes) |
+| Input | rótulo, ícone à esquerda, botão de mostrar senha, texto de ajuda, placeholder | 02, 03, 04, 06 | a criar |
+| Checkbox | marcado, desmarcado | 02, 03 | a criar |
+| Alert | informação (com borda à esquerda) | 04, 05b, 06 | a criar |
+| Badge | sucesso, aviso, erro, neutro e marca, com ponto | 01, 05b, 06 | a criar |
+| Card | padrão, perigo (borda vermelha), destaque (fundo da marca) | 01, 05b, 06 | a criar |
+| Tabs | em linha no 768 px; em 2 colunas no 375 px | 06 | a criar |
+| Menu lateral | item ativo, item normal, separador e Sair; só no 1440 px | 06 | a criar |
+| Painel da marca | ícone, título, texto e lista de três itens; só no 1440 px | 02, 03, 04, 05b | a criar |
+| Tabela de tokens | tabela a partir de 768 px; cartões empilhados no 375 px | 06 | a criar |
+| Campo com copiar | Client ID (claro), token (fundo invertido) | 05b, 06 | a criar |
+| Lista de dados | rótulo à esquerda, valor à direita | 05b | a criar |
+| Bloco de código | barra de título e botão copiar | 01 | a criar |
+| Avatar | iniciais; pequeno no cabeçalho e grande no perfil | 06 | a criar |
+| Ícone em quadro | informação, sucesso | 01, 04, 05b | a criar |
+| Navbar | pública: logo, Entrar e Cadastrar; com links de navegação no 1440 px | 01 a 05b, 07 | a criar |
+| App Header | logado: notificações, avatar e menu; nome, e-mail e selo Console a partir de 768 px | 06 | a criar |
+| Footer | três grupos de links | 01 | a criar |
+
+## Divergências entre telas e requisitos
+
+Quando a imagem e a Especificação de Requisitos discordam, **vale a Especificação**. Corrija o Figma e apague a linha.
+
+| Tela | O que a imagem mostra | O que o requisito diz |
 | --- | --- | --- |
-| (preencher) | | |
+| 01 Home | Exemplo `POST .../topics/pedidos/messages` com `key` e `value`, no domínio `api.frevo.dev` | `POST /v1/messages` com `to`, `subject`, corpo e `Idempotency-Key`, no domínio da ATI (contrato da API de Envio) |
+| 01 Home | "Crie um tópico: defina o nome" | O nome do tópico é gerado pelo sistema (RN-12) |
+| 01 Home | Cadastro já entrega Client ID e token | Só depois da aprovação do projeto (RN-05) |
+| 01 Home | Webhooks, SDK, fila de arquivos e consumo de mensagens | Fora do MVP, que só envia e-mail |
+| 01 Home | Status entregue, pendente ou falhou | Recebida, enviada ou falhou (RF-34) |
+| 02 Cadastro, 1440 px | "Crie sua conta e receba seu Client ID" | Só depois da aprovação do projeto (RN-05) |
+| 02 Cadastro, 1440 px | "Webhooks, fila de arquivos e e-mail" | O MVP só envia e-mail |
+| 03 Login | Botão "Gerar novo token de acesso" | Leva à tela 05, fora do MVP (US-10) |
+| 03 Login | "Lembrar de mim" | Não há requisito; a sessão dura no máximo 8 horas (SAD, Segurança) |
+| 04 Recuperar senha | Novo link após 60 segundos | Não há regra; confirmar e registrar |
+| 05b Token gerado | Cabeçalho público, com Entrar e Cadastrar | No MVP a pessoa já está logada (US-07, US-08): usar o App Header |
+| 05b Token gerado | `frv_live_7Qm2x9KpL4vT8nRz3W` | `frv_live_<tokenId>_<segredo>` (ADR-05) |
+| 06 Configurações | Foto de até 2 MB | Até 200 KB (modelo de dados) |
+| 06 Configurações | E-mail como campo editável | O perfil edita nome, organização, função e foto (RF-05) |
+| 06 Configurações | Tokens sem data de expiração | A lista mostra a expiração (RF-18) |
+| 06 Configurações | Sem pedido de renovação do acesso | O responsável solicita a renovação (RF-48, US-18) |
+| 06 Configurações | Aba Notificações | Não há requisito |
+| 06 Configurações | Excluir a conta remove tópicos e revoga tokens | Os tokens são do projeto; o único responsável precisa nomear outro antes (RN-27) |
+| 06 Configurações, claro, 375 e 768 px | Textos das abas sobrepostos | Seguir o tema escuro: 2 colunas no 375 px e em linha no 768 px |
 
 ## Cores
 
@@ -141,6 +197,6 @@ O espaçamento usa a escala numérica do Tailwind. Não crie tokens como `--spac
 | `status/error/fg` sobre `status/error/bg` | 3,36 | `#C62A36` |
 | `status/info/fg` sobre `status/info/bg` | 3,97 | `#0066E9` |
 
-**Tokens só no tema escuro.** `bg/danger` (`#B32640`), `bg/danger-hover` (`#B92B46`) e `bg/section` (`#0C1017`) não existem na coleção do tema claro. Ficaram fora do `tokens.css` até o valor claro ser definido.
+**Tokens só no tema escuro.** `bg/danger` (`#B32640`), `bg/danger-hover` (`#B92B46`) e `bg/section` (`#0C1017`) não existem na coleção do tema claro. Ficaram fora do `tokens.css` até o valor claro ser definido. Na tela 06 clara, o botão Excluir conta usa `#ED3241`, o mesmo do `status/error/fg`; com texto branco, o contraste fica em 4,09, abaixo do exigido.
 
 **Espaçamento entre letras.** Os valores do `tokens.css` supõem que o Figma usa porcentagem. Confirme em Display, H1, H2, Label/S e Overline.
