@@ -69,7 +69,7 @@ O MVP entrega o envio de e-mail de ponta a ponta, com portal, aprovação de ace
    - aprovação para perfis acima do Padrão e para alterações após a criação;
    - histórico de quem alterou, quando e de qual valor para qual.
 7. **Infraestrutura:** tópicos do Kafka, políticas do cluster (criação automática de tópicos desligada, ACLs, cotas por projeto), Redis para tokens e domínio de e-mail com SPF, DKIM e DMARC.
-8. **Documentação de integração:** exemplo em cURL e em pelo menos uma linguagem, incluindo como escolher o perfil da fila e como repetir pedidos com a mesma chave de idempotência (409 e 503).
+8. **Documentação de integração:** exemplo em cURL e em pelo menos uma linguagem, incluindo como escolher o perfil da fila e como repetir pedidos com a mesma chave de idempotência (409, 422 e 503).
 
 ## Regras da configuração da fila
 

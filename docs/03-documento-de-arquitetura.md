@@ -75,13 +75,13 @@ flowchart LR
 
 Em azul, os containers construídos pelo F.R.E.V.O.; os demais são da plataforma da ATI ou externos.
 
-A API do Portal também grava sessões e hashes de token no Redis, e todos os serviços leem segredos do Vault; essas ligações ficaram fora do desenho para não cruzar as linhas.
+A API do Portal também grava sessões e hashes de token no Redis, todos os serviços leem segredos do Vault, e a API de Envio lê o PostgreSQL para validar um token fora do cache e para consultar o status de uma mensagem; essas ligações ficaram fora do desenho para não cruzar as linhas.
 
 | Container | Tecnologia | Responsabilidade |
 | --- | --- | --- |
 | Front-end | React 19, Vite, Tailwind, nginx não-root | Portal: cadastro, login, projetos, tokens, configuração da fila, mensagens |
 | API do Portal | Node.js 26, Express 5, Zod, Prisma, express-session | Contas, projetos, aprovação, tokens, configuração e provisionamento de tópicos, consultas, retenção |
-| API de Envio | Node.js 26, Express 5, Zod, Prisma (leitura), cliente Kafka da Confluent, rate-limiter-flexible | Valida token, conteúdo, cota e idempotência; publica no Kafka |
+| API de Envio | Node.js 26, Express 5, Zod, Prisma (leitura), cliente Kafka da Confluent, rate-limiter-flexible | Valida token, conteúdo, cota e idempotência; publica no Kafka; consulta o status das mensagens |
 | Worker de E-mail | Node.js 26, cliente Kafka da Confluent, Nodemailer, Prisma | Consome, envia, pausa com o SMTP fora do ar, faz retentativas, move para a DLQ, aplica a supressão e grava status (inclusive pelo consumidor de status) |
 | PostgreSQL | Plataforma da ATI | Dados do portal, metadados e status das mensagens, auditoria |
 | Redis | Plataforma da ATI | Cache de tokens, cotas, chaves de idempotência, sessões |
@@ -221,7 +221,7 @@ O back-end usa Node.js 26 (LTS), TypeScript 6 e Express 5, com um repositório p
 | Upload da foto | `multer`, em memória e limitado a 200 KB | Foto gravada no próprio banco |
 | Documentação da API | Contrato OpenAPI versionado na API de Envio; `@asteasolutions/zod-to-openapi` + `swagger-ui-express` na API do Portal | Contrato da API de Envio é a referência para clientes (ADR-07) |
 | Observabilidade | `pino` e `pino-http`, `@prometheus-io/client`, OpenTelemetry | Logs em JSON com campos sensíveis removidos, métricas e rastreio por `messageId`; o `@prometheus-io/client` é a biblioteca oficial do Prometheus |
-| Testes | Vitest, Supertest, Ajv, Testcontainers (PostgreSQL, Kafka, Redis, Toxiproxy e Mailpit) | Testes de integração reais, contrato verificado e o mesmo executor de testes do front |
+| Testes | Vitest, Supertest, Ajv (com `ajv-formats`), `@seriousme/openapi-schema-validator` e `yaml` para o contrato, Testcontainers (PostgreSQL, Kafka, Redis, Toxiproxy e Mailpit) | Testes de integração reais, contrato verificado e o mesmo executor de testes do front |
 | Qualidade | ESLint 10 com `typescript-eslint`, Prettier, Husky, lint-staged, commitlint, cobertura do Vitest, SonarQube (se disponível na ATI) | Mesmas regras do front; formatação e cobertura no pipeline |
 
 **Repositórios do subgrupo `frevo` no GitLab**
@@ -317,11 +317,13 @@ Quatorze decisões sustentam a arquitetura; três já estão aceitas pelo Termo 
 
 **Contexto.** Gravar no banco e publicar no Kafka na mesma requisição cria o risco de um dar certo e o outro não (escrita dupla). **Decisão.** A API de Envio reserva a chave de idempotência no Redis de forma provisória e só a marca como aceita depois que o Kafka confirma a publicação (produtor idempotente, `acks=all`). A chave `idem:<projeto>:<chave>` passa por três estados:
 
-- **Livre:** a requisição grava `PENDING:<messageId>` com `SET NX` e TTL de 30 s, e publica no tópico.
-- **PENDING (30 s):** outra requisição com a mesma chave recebe **409** com `Retry-After`. Se a publicação falhar, a API apaga a reserva por um script Lua que só apaga se o valor ainda for o seu `PENDING`, e responde **503**. Se o pod cair antes de publicar, o TTL libera a chave.
-- **DONE (24h):** gravado como `DONE:<messageId>` só depois da confirmação do Kafka; a API então responde **202**. Uma requisição repetida recebe 202 com o `messageId` original.
+- **Livre:** a requisição grava `PENDING:<messageId>:<resumo>` com `SET NX` e TTL de 30 s, e publica no tópico.
+- **PENDING (30 s):** outra requisição com a mesma chave e o mesmo conteúdo recebe **409** com `Retry-After`. Se a publicação falhar, a API apaga a reserva por um script Lua que só apaga se o valor ainda for o seu `PENDING`, e responde **503**. Se o pod cair antes de publicar, o TTL libera a chave.
+- **DONE (24h):** gravado como `DONE:<messageId>:<resumo>` só depois da confirmação do Kafka; a API então responde **202**. Uma requisição repetida, com o mesmo conteúdo, recebe 202 com o `messageId` original.
 
-A API de Envio não grava no banco. Um consumidor de status, no serviço `frevo-email-worker` mas com consumer group próprio (`frevo-status`), lê os tópicos dos projetos e grava a mensagem com status "recebida" logo depois da publicação; os status seguintes vêm do worker de envio. Como os dois consumer groups andam separados, o portal enxerga a mensagem mesmo com o SMTP lento ou o envio parado. Uma mensagem que o consumidor de status não consegue gravar depois de 3 tentativas vai para a fila de erros, com o motivo, em vez de travar a partição. **Consequências.** Toda mensagem com 202 está gravada em disco no Kafka (fsync por mensagem, RN-16), sem escrita dupla, e um 503 nunca deixa a chave presa: o retry com a mesma chave publica de novo. O TTL do `PENDING` precisa ser maior que o tempo máximo de publicação, por isso o produtor usa `request.timeout.ms=5000` e `message.timeout.ms=10000`; com o Kafka fora do ar, o 503 sai em até 10 s. `linger.ms=0` evita que o produtor segure cada mensagem à espera de um lote. Um timeout em que o Kafka gravou a mensagem mas a confirmação se perdeu gera duplicata no retry; o desenho aceita duplicar para não perder. O status no portal aparece com atraso de segundos. Retentativas e fila de erros seguem o ADR-12; com o SMTP fora do ar, o consumo pausa (ADR-11). **Alternativa descartada.** Transactional outbox: mais robusta, mas exige tabela, publicador e monitoramento extras para o tamanho do time.
+O `<resumo>` é o SHA-256 do conteúdo do pedido, depois da validação e em forma normalizada: a ordem dos campos e os espaços do JSON não contam. Ele é comparado antes do estado; se for diferente, em `PENDING` ou em `DONE`, a API responde **422** e não publica nada, para o cliente saber que o novo e-mail não foi enviado (RN-23). O conteúdo em si não vai para o Redis.
+
+A API de Envio não grava no banco; só lê, para validar um token fora do cache e para responder à consulta de status (`GET /messages/{messageId}`). Um consumidor de status, no serviço `frevo-email-worker` mas com consumer group próprio (`frevo-status`), lê os tópicos dos projetos e grava a mensagem com status "recebida" logo depois da publicação; os status seguintes vêm do worker de envio. Como os dois consumer groups andam separados, o portal enxerga a mensagem mesmo com o SMTP lento ou o envio parado. Uma mensagem que o consumidor de status não consegue gravar depois de 3 tentativas vai para a fila de erros, com o motivo, em vez de travar a partição. **Consequências.** Toda mensagem com 202 está gravada em disco no Kafka (fsync por mensagem, RN-16), sem escrita dupla, e um 503 nunca deixa a chave presa: o retry com a mesma chave publica de novo. O TTL do `PENDING` precisa ser maior que o tempo máximo de publicação, por isso o produtor usa `request.timeout.ms=5000` e `message.timeout.ms=10000`; com o Kafka fora do ar, o 503 sai em até 10 s. `linger.ms=0` evita que o produtor segure cada mensagem à espera de um lote. Um timeout em que o Kafka gravou a mensagem mas a confirmação se perdeu gera duplicata no retry; o desenho aceita duplicar para não perder. O status no portal aparece com atraso de segundos. Retentativas e fila de erros seguem o ADR-12; com o SMTP fora do ar, o consumo pausa (ADR-11). **Alternativa descartada.** Transactional outbox: mais robusta, mas exige tabela, publicador e monitoramento extras para o tamanho do time.
 
 ### ADR-07 · Contrato OpenAPI primeiro na API de Envio
 
@@ -497,7 +499,7 @@ O desenho mostra as chaves e os campos principais; a lista completa de campos es
 
 ## Contratos da API
 
-A API de Envio tem um contrato OpenAPI 3.1 versionado (`ingest-api.yaml`, ADR-07), reproduzido abaixo como ponto de partida; a API do Portal é documentada a partir dos esquemas Zod, com as rotas listadas na [Especificação de Requisitos](02-especificacao-de-requisitos.md).
+A API de Envio tem um contrato OpenAPI 3.1 versionado, o arquivo `ingest-api.yaml` do repositório `frevo-ingest-api`, que é a referência (ADR-07); a tabela abaixo é só um resumo. A API do Portal é documentada a partir dos esquemas Zod, com as rotas listadas na [Especificação de Requisitos](02-especificacao-de-requisitos.md).
 
 Convenções para as duas APIs:
 
@@ -507,128 +509,18 @@ Convenções para as duas APIs:
 - Paginação por cursor nas listas (`cursor`, `limit` até 100).
 - Todo response tem `X-Request-Id` para rastreio.
 
-```yaml
-openapi: 3.1.0
-info:
-  title: F.R.E.V.O. — API de Envio
-  version: 1.0.0
-servers:
-  - url: https://frevo.gsa.ati.pe.gov.br/api/ingest/v1
-security:
-  - bearerToken: []
-paths:
-  /messages:
-    post:
-      summary: Enfileira um e-mail para envio
-      parameters:
-        - name: Idempotency-Key
-          in: header
-          required: true
-          schema: { type: string, maxLength: 128 }
-          description: A mesma chave do mesmo projeto em até 24h devolve o mesmo resultado; repita com ela em 409 e 503
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/EmailMessage' }
-      responses:
-        '202':
-          description: Mensagem aceita e publicada na fila
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/Accepted' }
-        '400': { $ref: '#/components/responses/Problem' }
-        '401': { $ref: '#/components/responses/Problem' }
-        '409':
-          description: Chave de idempotência em processamento; repita com a mesma chave após o Retry-After
-          headers:
-            Retry-After: { schema: { type: integer } }
-        '413': { $ref: '#/components/responses/Problem' }
-        '429':
-          description: Cota do projeto excedida
-          headers:
-            Retry-After: { schema: { type: integer } }
-        '503':
-          description: Kafka ou Redis indisponível; a mensagem não foi aceita e a chave foi liberada
-          headers:
-            Retry-After: { schema: { type: integer } }
-  /messages/{messageId}:
-    get:
-      summary: Consulta o status de uma mensagem do próprio projeto
-      parameters:
-        - name: messageId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      responses:
-        '200':
-          description: Status atual da mensagem
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/MessageStatus' }
-        '401': { $ref: '#/components/responses/Problem' }
-        '404': { $ref: '#/components/responses/Problem' }
-components:
-  securitySchemes:
-    bearerToken:
-      type: http
-      scheme: bearer
-      description: Token do projeto no formato frv_live_<tokenId>_<segredo>
-  schemas:
-    EmailMessage:
-      type: object
-      required: [to, subject]
-      properties:
-        to: { type: string, format: email, description: Um destinatário por mensagem (RN-25) }
-        replyTo: { type: string, format: email }
-        subject: { type: string, maxLength: 255 }
-        text: { type: string }
-        html: { type: string }
-        metadata:
-          type: object
-          additionalProperties: { type: string }
-          maxProperties: 10
-      anyOf:
-        - required: [text]
-        - required: [html]
-    Accepted:
-      type: object
-      properties:
-        messageId: { type: string, format: uuid }
-        status: { type: string, enum: [recebida] }
-        acceptedAt: { type: string, format: date-time }
-    MessageStatus:
-      type: object
-      properties:
-        messageId: { type: string, format: uuid }
-        status: { type: string, enum: [recebida, enviada, falhou] }
-        attempts: { type: integer }
-        lastError: { type: string }
-        history:
-          type: array
-          items:
-            type: object
-            properties:
-              status: { type: string }
-              at: { type: string, format: date-time }
-  responses:
-    Problem:
-      description: Erro no formato RFC 9457
-      content:
-        application/problem+json:
-          schema:
-            type: object
-            properties:
-              type: { type: string }
-              title: { type: string }
-              status: { type: integer }
-              detail: { type: string }
-              errors: { type: object, additionalProperties: { type: string } }
-```
+| Rota | Respostas | Observação |
+| --- | --- | --- |
+| `POST /v1/messages` | 202, 400, 401, 409, 413, 422, 429, 503 | Exige `Idempotency-Key`; campo desconhecido é recusado com 400 |
+| `GET /v1/messages/{messageId}` | 200, 401, 404, 503 | Só mensagens do próprio projeto; não devolve dados do e-mail |
+
+Qualquer falha não prevista usa o mesmo formato de erro. 409, 429 e 503 trazem `Retry-After`, em segundos.
 
 O remetente não é informado pelo cliente: o F.R.E.V.O. usa o endereço configurado para o projeto no domínio autenticado, o que protege a reputação do domínio. O `GET /messages/{messageId}` pode responder 404 nos primeiros segundos após o 202, até o consumidor de status gravar a mensagem a partir do Kafka (ADR-06); a documentação de integração deve avisar isso.
 
 O guia de integração deve dizer que **409** e **503** significam "tente de novo com a mesma `Idempotency-Key`". O 409 indica que outra requisição com a mesma chave ainda está sendo publicada: repita depois do `Retry-After`. O 503 indica que a mensagem não foi aceita e a chave foi liberada: repita com backoff. Trocar a chave num retry pode gerar e-mail duplicado.
+
+O guia também deve explicar o **422**: a chave já foi usada com outro conteúdo e o novo e-mail não foi enviado. Se for outro e-mail, o cliente usa uma chave nova; se for um retry, envia o mesmo conteúdo do pedido original. Um sistema que monta o e-mail de novo a cada tentativa, por exemplo com a hora atual no texto, recebe 422 num retry legítimo.
 
 A API não garante ordem entre mensagens (a chave de partição é o `messageId`) e não envia webhooks no MVP: o cliente consulta o status pelo `GET`. O corpo da requisição é limitado ao tamanho do projeto, no máximo 900 KB (RN-15), e o `metadata` é gravado com a mensagem, com a mesma retenção.
 
@@ -674,7 +566,8 @@ A verificação de membro é feita no back-end (um middleware de autorização p
 **Segredos e infraestrutura**
 
 - Segredos de SMTP, banco, Kafka, Redis e a chave HMAC vêm do Vault; nada em código, imagem ou ConfigMap; os segredos chegam aos pods pelo Vault Agent Injector, como arquivos em /vault/secrets.
-- Um usuário de banco por serviço, com privilégio mínimo (a API de Envio só lê tokens e projetos), e um usuário separado só para as migrações.
+- Um usuário de banco por serviço, com privilégio mínimo, e um usuário separado só para as migrações.
+- O usuário da API de Envio só tem leitura: tokens e projetos, para validar o token, e o status das mensagens, para a consulta. Nas mensagens, a permissão é por coluna: em `mensagem`, `id`, `projeto_id`, `status` e `tentativas`; em `mensagem_status`, `mensagem_id`, `status`, `motivo` e `registrado_em`. Destinatário, assunto e `metadata` ficam fora do alcance dela. A consulta sempre filtra pelo projeto do token.
 - Kafka com autenticação (SASL/SCRAM ou mTLS, conforme o cluster da ATI) e ACLs: a API de Envio só produz, o worker consome os tópicos dos projetos e produz nos tópicos de retentativa e na fila de erros, e só a API do Portal administra tópicos.
 - Containers sem root, sistema de arquivos somente leitura e NetworkPolicies no OpenShift liberando só o tráfego necessário.
 

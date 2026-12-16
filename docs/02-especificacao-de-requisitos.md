@@ -14,7 +14,7 @@ Este documento especifica o que o MVP do F.R.E.V.O. deve fazer e como deve se co
 
 - [Termo de Abertura — F.R.E.V.O.](01-termo-de-abertura.md)
 - [Design System e telas no Figma](https://www.figma.com/design/roQuCaEsecj924siknEDUY)
-- Contrato da API de Envio (OpenAPI): rascunho no Documento de Arquitetura (SAD), fechado no marco M1
+- Contrato da API de Envio (OpenAPI 3.1): arquivo `ingest-api.yaml`, no repositório `frevo-ingest-api`; fechado no marco M1, com a revisão do tech lead
 
 **Glossário**
 
@@ -236,7 +236,7 @@ As regras valem independentemente da tecnologia; mudá-las exige atualizar este 
 
 | ID | Regra |
 | --- | --- |
-| RN-23 | Pedidos com a mesma chave de idempotência, do mesmo projeto, em até 24h, são aceitos uma única vez; depois de 24h, a mesma chave gera uma mensagem nova. O envio é pelo menos uma vez: se o worker cair depois de entregar ao SMTP e antes de gravar o status, o destinatário pode receber o e-mail duplicado. |
+| RN-23 | Pedidos com a mesma chave de idempotência e o mesmo conteúdo, do mesmo projeto, em até 24h, são aceitos uma única vez; a mesma chave com outro conteúdo é recusada, e o cliente é avisado de que o novo e-mail não foi enviado; depois de 24h, a mesma chave gera uma mensagem nova. O envio é pelo menos uma vez: se o worker cair depois de entregar ao SMTP e antes de gravar o status, o destinatário pode receber o e-mail duplicado. |
 | RN-24 | O status de uma mensagem segue a ordem: recebida → enviada ou falhou; uma mensagem que falhou volta a recebida só por reprocessamento, dentro dos 7 dias da fila de erros. Gravações fora de ordem (o consumidor de status depois do worker) nunca fazem o status voltar. |
 | RN-25 | Cada mensagem tem exatamente um destinatário. |
 | RN-26 | Endereço com falha permanente entra na lista de supressão do projeto por 30 dias (proposta); envios para ele terminam como "falhou", com o motivo "endereço suprimido", sem chegar ao SMTP. |
@@ -440,9 +440,10 @@ Três casos de uso descrevem os fluxos sem tela, entre sistemas, onde os caminho
 - **3a.** Conteúdo inválido → **400** com a lista de erros.
 - **3b.** Corpo acima do tamanho máximo do projeto → **413**.
 - **4a.** Cota excedida → **429** com o tempo para nova tentativa.
-- **5a.** Chave de idempotência já usada pelo projeto nas últimas 24h, com publicação confirmada → **202** com o `messageId` original; nenhum novo envio.
-- **5b.** Chave de idempotência em processamento por outra requisição do mesmo projeto → **409** com `Retry-After`; a aplicação repete com a mesma chave depois do intervalo.
+- **5a.** Chave de idempotência já usada pelo projeto nas últimas 24h, com o mesmo conteúdo e publicação confirmada → **202** com o `messageId` original; nenhum novo envio.
+- **5b.** Chave de idempotência em processamento por outra requisição do mesmo projeto, com o mesmo conteúdo → **409** com `Retry-After`; a aplicação repete com a mesma chave depois do intervalo.
 - **5c.** Kafka indisponível → **503**; a mensagem não é aceita, a reserva da chave é liberada e a aplicação pode tentar de novo com a mesma chave.
+- **5d.** Chave de idempotência já usada nas últimas 24h, ou em processamento, com outro conteúdo → **422**; o novo e-mail não é enviado, e a aplicação usa uma chave nova se for outro e-mail.
 
 RF-26 a RF-30 · RN-15, RN-17, RN-23, RN-25 · CA-17 a CA-21
 
@@ -512,7 +513,7 @@ Os 42 critérios detalham os resumos do Termo de Abertura e são verificados em 
 | CA-16 | Fora do MVP, junto com a US-10. | US-10 | — |
 | CA-17 | Um pedido válido em `POST /v1/messages` responde 202 com `messageId` e status "recebida", e a mensagem está publicada no tópico do projeto. | UC-01, RF-26, RF-28 | M5 |
 | CA-18 | Token ausente, inválido, expirado ou revogado responde 401; conteúdo inválido responde 400 com os erros por campo; corpo acima do tamanho do projeto responde 413; nada é publicado. | UC-01, RF-27 | M5 |
-| CA-19 | Repetir com a mesma `Idempotency-Key` em até 24h devolve 202 com o mesmo `messageId`, sem novo envio; repetir enquanto o primeiro pedido é publicado devolve 409 com `Retry-After`; depois de um 503, o retry com a mesma chave publica a mensagem. | UC-01, RN-23 | M5 |
+| CA-19 | Repetir com a mesma `Idempotency-Key` e o mesmo conteúdo em até 24h devolve 202 com o mesmo `messageId`, sem novo envio; a mesma chave com outro conteúdo devolve 422, sem envio; repetir enquanto o primeiro pedido é publicado devolve 409 com `Retry-After`; depois de um 503, o retry com a mesma chave publica a mensagem. | UC-01, RN-23 | M5 |
 | CA-20 | Acima da cota do projeto, a API responde 429 com `Retry-After`, sem afetar a cota dos outros projetos. | UC-01, RF-29, RN-17 | M5 |
 | CA-21 | A API de Envio responde em até 500 ms no p95, medido no teste de carga com o volume do MVP. | RNF-07 | M5 |
 | CA-22 | O worker envia o e-mail pelo SMTP com o remetente do projeto, e o status passa a "enviada", com data e hora. | UC-02, RF-31, RF-34 | M5 |
@@ -528,7 +529,7 @@ Os 42 critérios detalham os resumos do Termo de Abertura e são verificados em 
 | CA-32 | O tópico do projeto, o de retentativa e a fila de erros existem com a configuração aprovada, retention.bytes de 256 MB por partição e a replicação do RN-16. | RNF-10, RN-12, RN-16 | M2 |
 | CA-33 | O domínio remetente tem SPF, DKIM e DMARC válidos, verificados num e-mail real enviado a uma caixa de teste do piloto, liberada em homologação (RNF-22). | Termo de Abertura, premissa 4 | M6 |
 | CA-34 | Todo o tráfego entre componentes e com os clientes usa TLS, e as aplicações clientes não alcançam o Kafka. | RNF-04, RNF-05 | M7 |
-| CA-35 | O guia de integração tem exemplo em cURL e em pelo menos uma linguagem, e explica idempotência (409 e 503) e a escolha do perfil da fila. | RNF-18 | M6 |
+| CA-35 | O guia de integração tem exemplo em cURL e em pelo menos uma linguagem, e explica idempotência (409, 422 e 503) e a escolha do perfil da fila. | RNF-18 | M6 |
 | CA-36 | Um desenvolvedor que não participou do projeto envia o primeiro e-mail em homologação em até 1 dia, usando só o guia. | RNF-18 | M6 |
 | CA-37 | Ao cadastrar um projeto, o usuário escolhe um perfil e pode ajustar partições, retenção, tamanho máximo e retentativas dentro das faixas permitidas. | US-05, RF-20 | M4 |
 | CA-38 | Valores fora das faixas ou campos não permitidos são rejeitados com 400 e mensagem clara (por exemplo, "máximo de 6 partições"). | US-05, RF-21 | M4 |
@@ -539,14 +540,14 @@ Os 42 critérios detalham os resumos do Termo de Abertura e são verificados em 
 
 ## Interfaces externas e modelo de dados
 
-O rascunho do contrato OpenAPI da API de Envio está no SAD e é fechado no marco M1; abaixo estão os endpoints e entidades que ele deve cobrir.
+O contrato OpenAPI da API de Envio está no arquivo `ingest-api.yaml`, no repositório `frevo-ingest-api`, e é fechado no marco M1; abaixo estão os endpoints que ele cobre, os da API do Portal e as entidades.
 
 **API de Envio** (aplicações clientes, autenticação por token)
 
 | Método | Rota | Uso | Respostas |
 | --- | --- | --- | --- |
-| POST | `/v1/messages` | Enviar e-mail | 202, 400, 401, 409, 429, 503 |
-| GET | `/v1/messages/{messageId}` | Consultar status de uma mensagem | 200, 401, 404 |
+| POST | `/v1/messages` | Enviar e-mail | 202, 400, 401, 409, 413, 422, 429, 503 |
+| GET | `/v1/messages/{messageId}` | Consultar status de uma mensagem | 200, 401, 404, 503 |
 
 **API do Portal** (pessoas, autenticação por sessão)
 

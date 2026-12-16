@@ -89,7 +89,7 @@ A prioridade segue MoSCoW, e a ordem das tabelas é a ordem de execução. Os po
 
 | # | ID | Item | Épico | Prioridade | Pts | Release | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 26 | PB-22 | UC-01 API de Envio: token, validação e publicação | Envio | Must | 8 | R3 | A fazer |
+| 26 | PB-22 | UC-01 API de Envio: token, validação, publicação e consulta de status (RF-30) | Envio | Must | 8 | R3 | A fazer |
 | 27 | PB-23 | Cota e idempotência na API de Envio (PENDING e DONE, ADR-06) | Envio | Must | 5 | R3 | A fazer |
 | 28 | PB-39 | Consumidor de status (consumer group frevo-status) | Envio | Must | 3 | R3 | A fazer |
 | 29 | PB-24 | UC-02 Worker: consumo, envio SMTP e status | Envio | Must | 8 | R3 | A fazer |
@@ -100,7 +100,7 @@ A prioridade segue MoSCoW, e a ordem das tabelas é a ordem de execução. Os po
 | 34 | PB-27 | Observabilidade: métricas, logs e alertas | Envio | Must | 5 | R3 | A fazer |
 | 35 | PB-28 | US-13 Reprocessar fila de erros | Envio | Must | 3 | R3 | A fazer |
 | 36 | PB-49 | Lista de supressão para falhas permanentes (RF-46) | Envio | Should | 3 | R3 | A fazer |
-| 37 | PB-29 | Documentação de integração (cURL, uma linguagem, 409 e 503) | Piloto | Must | 3 | R4 | A fazer |
+| 37 | PB-29 | Documentação de integração (cURL, uma linguagem, 409, 422 e 503) | Piloto | Must | 3 | R4 | A fazer |
 | 38 | PB-30 | Integração do sistema piloto | Piloto | Must | 5 | R4 | A fazer |
 | 39 | PB-31 | Jobs diários: retenção dos dados (ADR-10) e aviso de expiração de token (RF-47) | Piloto | Must | 5 | R4 | A fazer |
 | 40 | PB-32 | RIPD com o encarregado de dados | Piloto | Must | 3 | R4 | A fazer |
