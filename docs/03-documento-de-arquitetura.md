@@ -299,7 +299,7 @@ Quatorze decisões sustentam a arquitetura; três já estão aceitas pelo Termo 
 
 ### ADR-02 · Um repositório por serviço e um pacote comum
 
-**Contexto.** Os três serviços são implantados separadamente (ADR-01), mas compartilham o esquema do banco, validações e o formato das mensagens, e uma única pessoa mantém todos. **Decisão.** No GitLab, o subgrupo `frevo` tem um repositório por serviço, um para o front-end e um para o código comum (`frevo-common`), publicado como pacote npm privado (`@frevo/common`) no registro do GitLab. No desenvolvimento, o repositório `frevo-workspace` reúne todos numa pasta só, com npm workspaces, para que uma alteração no código comum apareça nos serviços sem publicar o pacote: o `package.json` do `frevo-common` tem uma entrada para o código-fonte, usada só no desenvolvimento pela condição `frevo-source`, e outra para o compilado, usada em produção. **Consequências.** Cada serviço tem pipeline, versão e permissões próprios, e nenhum importa código do outro. Em troca, uma mudança no código comum exige publicar uma versão nova do pacote e atualizá-la em cada serviço, nessa ordem. Cada serviço mantém o próprio `package-lock.json`, gerado com `npm install --package-lock-only --workspaces=false`, porque o npm workspaces só cria o da raiz. **Alternativa descartada.** Um só repositório para os três serviços: mudanças num único merge, mas com pipeline, versões e permissões compartilhados.
+**Contexto.** Os três serviços são implantados separadamente (ADR-01), mas compartilham o esquema do banco, validações e o formato das mensagens, e uma única pessoa mantém todos. **Decisão.** No GitLab, o subgrupo `frevo` tem um repositório por serviço, um para o front-end e um para o código comum (`frevo-common`), publicado como pacote npm privado (`@frevo/common`) no registro do GitLab. No desenvolvimento, o repositório `frevo-workspace` reúne todos numa pasta só, com npm workspaces, para que uma alteração no código comum apareça nos serviços sem publicar o pacote: o `package.json` do `frevo-common` tem, para cada parte do pacote (a principal e a `/db`, com o cliente do banco), uma entrada para o código-fonte, usada só no desenvolvimento pela condição `frevo-source`, e outra para o compilado, usada em produção. **Consequências.** Cada serviço tem pipeline, versão e permissões próprios, e nenhum importa código do outro. Em troca, uma mudança no código comum exige publicar uma versão nova do pacote e atualizá-la em cada serviço, nessa ordem. Cada serviço mantém o próprio `package-lock.json`, gerado com `npm install --package-lock-only --workspaces=false`, porque o npm workspaces só cria o da raiz. **Alternativa descartada.** Um só repositório para os três serviços: mudanças num único merge, mas com pipeline, versões e permissões compartilhados.
 
 ### ADR-03 · Kafka sem acesso das aplicações; tópico por projeto
 
@@ -384,6 +384,7 @@ erDiagram
     string papel
     boolean ativo
     timestamptz bloqueado_ate
+    timestamptz criado_em
   }
   verificacao_usuario {
     uuid id PK
@@ -392,6 +393,7 @@ erDiagram
     string hash
     timestamptz expira_em
     timestamptz usado_em
+    timestamptz criado_em
   }
   projeto {
     uuid id PK
@@ -448,6 +450,7 @@ erDiagram
     int tentativas
   }
   mensagem_status {
+    uuid id PK
     uuid mensagem_id FK
     string status
     string motivo
@@ -481,6 +484,7 @@ erDiagram
     string tipo
     string status
     uuid aprovador_id FK
+    timestamptz criada_em
   }
 ```
 
@@ -492,7 +496,11 @@ O desenho mostra as chaves e os campos principais; a lista completa de campos es
 - Índices únicos em `usuario.email`, `projeto.client_id` e `(supressao.projeto_id, email)`; a mensagem é única só pelo `messageId`, a chave primária. A chave de idempotência tem índice comum em `(mensagem.projeto_id, chave_idempotencia)`: quem garante a idempotência é o Redis, na janela de 24h, e uma chave reaproveitada depois disso gera outra mensagem.
 - O status só avança: o consumidor de status grava "recebida" com `INSERT ... ON CONFLICT (id) DO NOTHING` (`createMany` com `skipDuplicates`), e o worker atualiza com uma condição que nunca volta o status (`updateMany` com o status atual no `where`: recebida para enviada ou falhou). Só o reprocessamento leva "falhou" de volta a "recebida" (RN-24).
 - Índice em `mensagem (projeto_id, criada_em)` para listagem e painel; `mensagem (destinatario)` para localizar dados por destinatário (RF-45); `mensagem_status (mensagem_id, registrado_em)` para o histórico.
-- `config_fila.status` e `token.status` como texto com restrição `CHECK`, não como enum do banco, para facilitar novas opções; o `CHECK` é escrito no SQL da migração, gerada com `prisma migrate dev --create-only`.
+- Status, papéis e tipos como texto com restrição `CHECK`, não como enum do banco, para facilitar novas opções; o `CHECK` é escrito no SQL da migração, gerada com `prisma migrate dev --create-only`. Os valores são em português, sem acento (`com_erro`). Perfil, vazão e canal não têm `CHECK`, porque são as listas com mais chance de crescer.
+- E-mails só em minúsculas em `usuario.email`, `mensagem.destinatario` e `supressao.email`, com `CHECK`: quem grava converte antes, e o envio usa o endereço original, que segue no Kafka.
+- Outras regras garantidas no banco: o aprovador não pode ser o solicitante (RN-06) e a foto tem até 200 KB.
+- `mensagem.destinatario`, `assunto` e `metadata` aceitam nulo, para a limpeza apagar os dados pessoais e manter o status, qualquer que seja o prazo de retenção (RNF-12).
+- Excluir um projeto ou usuário com registros ligados é recusado; só `verificacao_usuario` sai com o usuário, e `mensagem_status` com a mensagem. `auditoria.usuario_id` aceita nulo, para ações sem conta conhecida.
 - Esquema criado e evoluído só por migrações Prisma (`prisma/migrations/<data>_<nome>/migration.sql`, no `frevo-common`), sempre compatíveis com a versão anterior do código (expand/contract); nenhuma alteração manual em produção.
 - `mensagem` e `mensagem_status` podem ser particionadas por mês se o volume passar de alguns milhões de linhas (ADR-10).
 - A tabela técnica `_prisma_migrations`, criada pelo Prisma Migrate, fica fora do desenho.
@@ -684,7 +692,7 @@ O que cada repositório do back-end oferece ao pipeline:
 | Necessidade | Comando |
 | --- | --- |
 | Instalar | `npm ci`, com Node.js 26 e a variável `HUSKY=0` |
-| Verificar | `npm run format:check`, `npm run lint`, `npm run typecheck` e `npm run test:run` |
+| Verificar | `npm run format:check`, `npm run lint`, `npm run typecheck` e `npm run test:run`; os testes do `frevo-common` precisam de Docker no runner ou de um PostgreSQL informado em `TEST_DATABASE_URL` |
 | Compilar | `npm run build`, que gera `dist/` |
 | Publicar (só `frevo-common`) | `npm publish`, a cada tag `v*` igual à versão do `package.json` |
 
