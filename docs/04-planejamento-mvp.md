@@ -60,10 +60,10 @@ A prioridade segue MoSCoW, e a ordem das tabelas é a ordem de execução. Os po
 | # | ID | Item | Épico | Prioridade | Pts | Release | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | PB-01 | Validar ADRs e arquitetura com o tech lead | Fundação | Must | 2 | R0 | A fazer |
-| 2 | PB-02 | Abrir chamados de infraestrutura (OpenShift, as duas VMs do Kafka com a de produção pronta até abril, Vault, Redis, DNS, SMTP) | Fundação | Must | 2 | R0 | A fazer |
-| 3 | PB-03 | Criar os repositórios do back-end no subgrupo frevo do GitLab (Node.js e TypeScript), com CI e publicação do pacote comum (ADR-02) | Fundação | Must | 5 | R0 | A fazer |
+| 2 | PB-02 | Abrir chamados de infraestrutura (OpenShift, as duas VMs do Kafka com a de produção pronta até abril, Vault, Redis, DNS, SMTP, pipelines dos repositórios com a publicação do `@frevo/common`) | Fundação | Must | 2 | R0 | A fazer |
+| 3 | PB-03 | Criar os repositórios do back-end no subgrupo frevo do GitLab (Node.js e TypeScript), com o pacote comum pronto para publicar (ADR-02); o pipeline é da Infraestrutura | Fundação | Must | 5 | R0 | A fazer |
 | 4 | PB-04 | Escrever o contrato OpenAPI da API de Envio | Fundação | Must | 3 | R0 | A fazer |
-| 5 | PB-05 | Ajustar o boilerplate do front (nginx não-root, configuração em runtime, GitLab CI) | Fundação | Must | 3 | R0 | A fazer |
+| 5 | PB-05 | Ajustar o boilerplate do front (nginx não-root, configuração em runtime); o pipeline é da Infraestrutura | Fundação | Must | 3 | R0 | A fazer |
 | 6 | PB-06 | Criar o esquema inicial do banco (primeira migração Prisma) | Fundação | Must | 3 | R0 | A fazer |
 | 7 | PB-07 | Configurar manifestos e Argo CD em homologação | Fundação | Must | 5 | R0 | A fazer |
 | 8 | PB-46 | SMTP de teste (Mailpit) em homologação e tokens frv\_test\_ (RNF-22) | Fundação | Must | 3 | R0 | A fazer |

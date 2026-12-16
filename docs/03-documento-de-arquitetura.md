@@ -268,7 +268,7 @@ Ajustes no boilerplate para o ambiente da ATI:
 
 1. **Imagem não-root.** O OpenShift executa containers com usuário aleatório sem privilégio, e o `nginx:alpine` escuta na porta 80 como root. Trocar por `nginxinc/nginx-unprivileged` na porta 8080.
 2. **Configuração em tempo de execução.** Hoje `VITE_API_URL` entra no build, o que exige uma imagem por ambiente. Ler a URL de um `config.js` montado no deploy permite promover a mesma imagem de homologação para produção pelo Argo CD.
-3. **Pipeline.** O repositório usa GitHub Actions e ghcr.io; na ATI o fluxo equivalente vai para `.gitlab-ci.yml`, com as mesmas etapas (format, lint, typecheck, testes, build).
+3. **Pipeline.** O repositório usa GitHub Actions e ghcr.io; na ATI, o pipeline equivalente é criado pelo time de infraestrutura, com as mesmas etapas (format, lint, typecheck, testes, build).
 
 Fontes: [versões do Node.js](https://nodejs.org/en/about/previous-releases), [confluent-kafka-javascript](https://github.com/confluentinc/confluent-kafka-javascript), [@platformatic/kafka](https://github.com/platformatic/kafka), [Prisma Migrate — personalizar migrações](https://www.prisma.io/docs/orm/prisma-migrate/workflows/customizing-migrations), [repositório frevo\_frontend](https://github.com/devpabloh/frevo_frontend).
 
@@ -299,7 +299,7 @@ Quatorze decisões sustentam a arquitetura; três já estão aceitas pelo Termo 
 
 ### ADR-02 · Um repositório por serviço e um pacote comum
 
-**Contexto.** Os três serviços são implantados separadamente (ADR-01), mas compartilham o esquema do banco, validações e o formato das mensagens, e uma única pessoa mantém todos. **Decisão.** No GitLab, o subgrupo `frevo` tem um repositório por serviço, um para o front-end e um para o código comum (`frevo-common`), publicado como pacote npm privado (`@frevo/common`) no registro do GitLab. No desenvolvimento, o repositório `frevo-workspace` reúne todos numa pasta só, com npm workspaces, para que uma alteração no código comum apareça nos serviços sem publicar o pacote. **Consequências.** Cada serviço tem pipeline, versão e permissões próprios, e nenhum importa código do outro. Em troca, uma mudança no código comum exige publicar uma versão nova do pacote e atualizá-la em cada serviço, nessa ordem. Cada serviço mantém o próprio `package-lock.json`, gerado com `npm install --package-lock-only --workspaces=false`, porque o npm workspaces só cria o da raiz. **Alternativa descartada.** Um só repositório para os três serviços: mudanças num único merge, mas com pipeline, versões e permissões compartilhados.
+**Contexto.** Os três serviços são implantados separadamente (ADR-01), mas compartilham o esquema do banco, validações e o formato das mensagens, e uma única pessoa mantém todos. **Decisão.** No GitLab, o subgrupo `frevo` tem um repositório por serviço, um para o front-end e um para o código comum (`frevo-common`), publicado como pacote npm privado (`@frevo/common`) no registro do GitLab. No desenvolvimento, o repositório `frevo-workspace` reúne todos numa pasta só, com npm workspaces, para que uma alteração no código comum apareça nos serviços sem publicar o pacote: o `package.json` do `frevo-common` tem uma entrada para o código-fonte, usada só no desenvolvimento pela condição `frevo-source`, e outra para o compilado, usada em produção. **Consequências.** Cada serviço tem pipeline, versão e permissões próprios, e nenhum importa código do outro. Em troca, uma mudança no código comum exige publicar uma versão nova do pacote e atualizá-la em cada serviço, nessa ordem. Cada serviço mantém o próprio `package-lock.json`, gerado com `npm install --package-lock-only --workspaces=false`, porque o npm workspaces só cria o da raiz. **Alternativa descartada.** Um só repositório para os três serviços: mudanças num único merge, mas com pipeline, versões e permissões compartilhados.
 
 ### ADR-03 · Kafka sem acesso das aplicações; tópico por projeto
 
@@ -670,12 +670,25 @@ Em homologação, o worker entrega a um SMTP de teste (Mailpit) e os tokens `frv
 
 **Pipeline (GitLab CI + Argo CD)**
 
+O pipeline é criado e mantido pelo time de infraestrutura (Termo de Abertura, marco M2); os repositórios do projeto não trazem arquivos de pipeline. Ele precisa cobrir estas etapas:
+
 1. Em cada merge request: formatação, lint, testes unitários e de integração (Testcontainers), análise de dependências e SAST.
 2. Na branch principal: build da imagem do serviço, varredura da imagem e envio ao registro com a tag do commit.
 3. Atualização da tag no repositório de manifestos (Kustomize ou Helm) de homologação; o Argo CD sincroniza.
 4. Promoção para produção pela mesma tag, após homologação, por merge request no repositório de manifestos.
 
 O `frevo-common` não gera imagem: a cada tag, o pipeline dele publica o pacote no registro npm do GitLab.
+
+O que cada repositório do back-end oferece ao pipeline:
+
+| Necessidade | Comando |
+| --- | --- |
+| Instalar | `npm ci`, com Node.js 26 e a variável `HUSKY=0` |
+| Verificar | `npm run format:check`, `npm run lint`, `npm run typecheck` e `npm run test:run` |
+| Compilar | `npm run build`, que gera `dist/` |
+| Publicar (só `frevo-common`) | `npm publish`, a cada tag `v*` igual à versão do `package.json` |
+
+O endereço e a credencial do registro npm do GitLab, para publicar e instalar o `@frevo/common`, vêm do pipeline; nenhum dos dois fica no código.
 
 As migrações Prisma (`prisma migrate deploy`) rodam num job do Argo CD antes da nova versão (hook PreSync); nenhum serviço altera o esquema. Nos jobs, o Vault Agent Injector usa `agent-pre-populate-only`, porque o container auxiliar, se continuar rodando, impede o job de terminar. Toda migração é compatível com a versão anterior do código (expand/contract), para que o rollback pelo Argo CD funcione.
 
