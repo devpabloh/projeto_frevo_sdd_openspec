@@ -576,16 +576,16 @@ O contrato OpenAPI da API de Envio está no arquivo `ingest-api.yaml`, no reposi
 
 | Entidade | Campos principais | Observação |
 | --- | --- | --- |
-| usuario | id, nome, email, organizacao, funcao, foto, senha\_hash, papel (usuário, aprovador, gestor, administrador), email\_confirmado\_em, ativo, bloqueado\_ate | E-mail único; foto de até 200 KB no próprio banco |
-| verificacao\_usuario | id, usuario\_id, tipo (confirmar e-mail, redefinir senha), hash, expira\_em, usado\_em | Links de uso único, guardados em hash |
-| projeto | id, nome, descricao, sistema\_origem, finalidade, dados\_sensiveis, remetente, client\_id, acesso\_expira\_em, status (pendente, ativo, recusado, desativado) | Client ID gerado na aprovação |
+| usuario | id, nome, email, organizacao, funcao, foto, senha\_hash, papel (usuário, aprovador, gestor, administrador), email\_confirmado\_em, ativo, bloqueado\_ate, criado\_em | E-mail único, gravado em minúsculas; foto de até 200 KB no próprio banco |
+| verificacao\_usuario | id, usuario\_id, tipo (confirmar e-mail, redefinir senha), hash, expira\_em, usado\_em, criado\_em | Links de uso único, guardados em hash |
+| projeto | id, nome, descricao, sistema\_origem, finalidade, dados\_sensiveis, remetente, client\_id, acesso\_expira\_em, status (pendente, ativo, recusado, desativado), criado\_em | Client ID gerado na aprovação |
 | projeto\_membro | projeto\_id, usuario\_id, papel\_no\_projeto (responsável, membro), desde | Ao menos um responsável ativo (RN-27) |
-| solicitacao | id, projeto\_id, tipo (acesso, configuração, renovação), status, solicitante\_id, aprovador\_id, justificativa, decidida\_em | Histórico de decisões |
-| token | id, projeto\_id, nome, hash, versao\_chave, final, criado\_em, expira\_em, revogado\_em, status | Nunca guarda o token em texto; versao\_chave permite rotacionar a chave HMAC |
+| solicitacao | id, projeto\_id, tipo (acesso, configuração, renovação), status (pendente, aprovada, recusada), solicitante\_id, aprovador\_id, justificativa, decidida\_em, criada\_em | Histórico de decisões |
+| token | id, projeto\_id, nome, hash, versao\_chave, final, criado\_em, expira\_em, revogado\_em, status (ativo, revogado) | Nunca guarda o token em texto; "expirado" vem da data, não do status; versao\_chave permite rotacionar a chave HMAC |
 | config\_fila | projeto\_id, canal, perfil, particoes, retencao\_dias, tamanho\_max\_kb, vazao, retentativas, status (pendente, aplicada, com erro, pendente de capacidade) | Uma por projeto e canal |
-| config\_fila\_historico | id, projeto\_id, campo, valor\_anterior, valor\_novo, alterado\_por, alterado\_em | Auditoria das alterações |
-| mensagem | id (messageId), projeto\_id, chave\_idempotencia, destinatario, assunto, metadata, status, tentativas, criada\_em | Um destinatário por mensagem; retenção conforme RNF-12 |
-| mensagem\_status | mensagem\_id, status, motivo, dlq\_particao, dlq\_offset, registrado\_em | Partição e offset localizam a mensagem na fila de erros para o reprocessamento |
+| config\_fila\_historico | id, projeto\_id, canal, campo, valor\_anterior, valor\_novo, alterado\_por, alterado\_em | Auditoria das alterações |
+| mensagem | id (messageId), projeto\_id, chave\_idempotencia, destinatario, assunto, metadata, status, tentativas, criada\_em | Um destinatário por mensagem, gravado em minúsculas; destinatário, assunto e metadata ficam vazios depois da limpeza (RNF-12) |
+| mensagem\_status | id, mensagem\_id, status, motivo, dlq\_particao, dlq\_offset, registrado\_em | Partição e offset localizam a mensagem na fila de erros para o reprocessamento |
 | supressao | projeto\_id, email, motivo, criada\_em, expira\_em | Endereços com falha permanente (RN-26) |
 | envio\_diario | projeto\_id, dia, enviadas, falhas | Números do painel que ficam depois da limpeza (ADR-10) |
 | auditoria | id, usuario\_id, acao, alvo, detalhes, ip, registrado\_em | Logins, aprovações, tokens, configuração, ações administrativas e acesso a mensagens |

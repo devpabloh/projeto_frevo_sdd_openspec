@@ -12,7 +12,18 @@ Documentação do projeto, mudanças do OpenSpec e ambiente de desenvolvimento d
 
 1. Use o Node.js 26, a versão do `.nvmrc`. Com o fnm: `fnm install` na primeira vez e `fnm use` a cada terminal; com o nvm, `nvm install` e `nvm use`. Confira com `node -v`: se os dois estiverem instalados, um pode esconder o outro.
 2. Tenha em `repos/` os quatro repositórios do back-end: `frevo-common`, `frevo-portal-api`, `frevo-ingest-api` e `frevo-email-worker`.
-3. Na raiz, rode `npm install`. Ele instala as dependências dos quatro, liga o `@frevo/common` aos serviços e ativa os hooks de commit.
+3. Na raiz, rode `npm install`. Ele instala as dependências dos quatro, liga o `@frevo/common` aos serviços, gera o cliente do banco e ativa os hooks de commit.
+4. Tenha o Docker ligado (Rancher Desktop ou Docker Desktop, com a integração com o WSL). Os testes do `frevo-common` também precisam dele.
+5. Suba o PostgreSQL local e crie as tabelas:
+
+   ```bash
+   docker compose up -d --wait
+   cd repos/frevo-common
+   cp .env.example .env
+   npx prisma migrate deploy
+   ```
+
+   `docker compose stop` desliga o banco e mantém os dados; `docker compose down -v` apaga tudo.
 
 O `frevo-frontend` é separado: tem o próprio `npm install` e os próprios comandos.
 
